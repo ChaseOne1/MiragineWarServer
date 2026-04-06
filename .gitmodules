@@ -1,0 +1,24 @@
+[submodule "3rdlibs/SLikeNet"]
+	path = 3rdlibs/SLikeNet
+	url = https://github.com/ChaseOne1/SlikeNet.git
+[submodule "3rdlibs/MiragineWarProtocol"]
+	path = 3rdlibs/MiragineWarProtocol
+	url = https://github.com/ChaseOne1/MiragineWarProtocol
+[submodule "3rdlibs/toml++"]
+	path = 3rdlibs/toml++
+	url = https://github.com/marzer/tomlplusplus.git
+[submodule "3rdlibs/spdlog"]
+	path = 3rdlibs/spdlog
+	url = https://github.com/gabime/spdlog.git
+[submodule "3rdlibs/entt"]
+	path = 3rdlibs/entt
+	url = https://github.com/skypjack/entt.git
+[submodule "3rdlibs/sol2"]
+	path = 3rdlibs/sol2
+	url = https://github.com/ThePhD/sol2.git
+[submodule "3rdlibs/mirrow"]
+	path = 3rdlibs/mirrow
+	url = https://github.com/VisualGMQ/mirrow.git
+[submodule "3rdlibs/Chipmunk2D"]
+	path = 3rdlibs/Chipmunk2D
+	url = https://github.com/slembcke/Chipmunk2D.git
