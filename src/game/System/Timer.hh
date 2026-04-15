@@ -1,6 +1,5 @@
 #pragma once
 #include "Time.hh"
-#include "utility/ScriptContext.hh"
 
 namespace game::sys {
 class Timer

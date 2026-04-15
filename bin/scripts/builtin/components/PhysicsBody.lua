@@ -33,4 +33,7 @@ end
 
 function M:set_velocity(cpvect) error("undefined") end
 
+---@param type BodyType
+function M:set_type(type) error("undefined") end
+
 return M

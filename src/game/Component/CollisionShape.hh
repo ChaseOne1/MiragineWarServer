@@ -11,6 +11,8 @@ struct CollisionShape
         cpShapeSetFriction(m_shape, 0.f);
         cpShapeSetElasticity(m_shape, 0.f);
     }
+
+    operator cpShape*() const noexcept { return m_shape; }
 };
 }
 

@@ -2,6 +2,7 @@
 #include "app/Network.hh"
 #include "game/System/Physics.hh"
 #include "game/System/Network.hh"
+#include "game/System/SoldierAI.hh"
 #include "game/System/Timer.hh"
 
 namespace game {
@@ -17,6 +18,7 @@ private:
     game::sys::Timer m_timer;
     game::sys::Network m_network;
     game::sys::Physics m_physics;
+    game::sys::SoldierAI m_soldierai;
 
     bool m_should_exit = false;
 

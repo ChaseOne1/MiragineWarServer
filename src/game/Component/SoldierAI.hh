@@ -12,14 +12,22 @@ public:
 
     struct SoldierStates
     {
-        bool run = false;
+        bool chase = false;
+        bool nexus = false;
     };
 
 public:
     SoldierStates m_states;
+    std::uint8_t m_camp;
+    entt::entity m_target = entt::null;
 
 public:
-    SoldierAI() = default;
+    SoldierAI(std::uint8_t camp, bool nexus = false)
+        : m_camp(camp)
+    {
+        m_states.nexus = nexus;
+    }
+
     ~SoldierAI() = default;
 };
 }
@@ -32,17 +40,19 @@ srefl_class(game::comp::SoldierAI::SoldierStates,
     )
 
     fields(
-        field(&game::comp::SoldierAI::SoldierStates::run)
+        field(&game::comp::SoldierAI::SoldierStates::chase)
     )
 )
 
 srefl_class(game::comp::SoldierAI,
     ctors(
-        ctor()
+        ctor(std::uint8_t, bool)
     )
 
     fields(
-        field(&game::comp::SoldierAI::m_states)
+        field(&game::comp::SoldierAI::m_states),
+        field(&game::comp::SoldierAI::m_camp),
+        field(&game::comp::SoldierAI::m_target)
     )
 )
 // clang-format on

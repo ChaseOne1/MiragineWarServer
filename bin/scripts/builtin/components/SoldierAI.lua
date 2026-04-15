@@ -2,7 +2,12 @@
 ---@field m_states SoldierStates
 local M = {}
 
-function M.new(entity)
+---comment
+---@param entity Entity
+---@param camp Camp
+---@param is_nexus boolean false
+---@return SoldierAI
+function M.new(entity, camp, is_nexus)
     error("undefined")
     return M
 end

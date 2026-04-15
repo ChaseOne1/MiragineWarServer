@@ -40,6 +40,8 @@ public:
         cpBodySetVelocity(m_body, vel);
         m_flags.sync_velocity = true;
     }
+
+    void set_type(cpBodyType type) { cpBodySetType(m_body, type); }
 };
 }
 
@@ -55,7 +57,8 @@ srefl_class(game::comp::PhysicsBody,
         field(&game::comp::PhysicsBody::get_position),
         field(&game::comp::PhysicsBody::set_position),
         field(&game::comp::PhysicsBody::get_velocity),
-        field(&game::comp::PhysicsBody::set_velocity)
+        field(&game::comp::PhysicsBody::set_velocity),
+        field(&game::comp::PhysicsBody::set_type)
     )
 )
 // clang-format on

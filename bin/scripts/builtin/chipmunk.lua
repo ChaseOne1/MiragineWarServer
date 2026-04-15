@@ -12,4 +12,13 @@ function M.cpBoxShapeNew(body, width, height, radius)
     return cpShape
 end
 
+---@param body cpBody
+---@param radius number
+---@param offset cpVect
+---@return cpShape
+function M.cpCircleShapeNew(body, radius, offset)
+    error("undefined")
+    return cpShape
+end
+
 return M

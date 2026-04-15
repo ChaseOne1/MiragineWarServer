@@ -18,10 +18,17 @@ local M = {
         CONNECTION_LOST = 22,
     },
 
-    ---@alias Camp 0|1
+    ---@alias Camp 1|2
     Camp = {
-        RED = 0,
-        BLUE = 1,
+        RED = 1,
+        BLUE = 2,
+    },
+
+    ---@alias BodyType 0|1|2
+    BodyType = {
+        CP_BODY_TYPE_DYNAMIC = 0,
+        CP_BODY_TYPE_KINEMATIC = 1,
+        CP_BODY_TYPE_STATIC = 2,
     }
 }
 

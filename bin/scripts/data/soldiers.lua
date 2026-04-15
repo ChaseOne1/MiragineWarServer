@@ -3,6 +3,7 @@ local soldiers <const> = require("protocols.soldiers")
 return {
     -- TODO: delay_attack_after_state_change, attack_effect, range
     -- NOTE: the damage is floating between damage[0] and damage[1]
+    [soldiers.Nexus]      = { coin = 0, income = 0, population = 0, hp = 100, move_speed = 0.0, damage = { 5, 5 }, attack_speed = 0.83, ammored = false },
     [soldiers.RECRUIT]    = { coin = 20,   income = 4,   population = 1, hp = 45,   move_speed = 22.5, damage = { 5, 5 },     attack_speed = 0.83, ammored = false },
     [soldiers.VETERAN]    = { coin = 30,   income = 5,   population = 1, hp = 65,   move_speed = 22.5, damage = { 6, 10 },    attack_speed = 0.86, ammored = false },
     [soldiers.ZOMBIE]     = { coin = 35,   income = 6,   population = 1, hp = 125,  move_speed = 22.5, damage = { 16, 16 },   attack_speed = 2.0,  ammored = true },

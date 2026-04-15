@@ -1,5 +1,5 @@
 ---@class SoldierStates
----@field run boolean
+---@field chase boolean
 local M = {}
 
 return M

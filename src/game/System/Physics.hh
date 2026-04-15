@@ -1,8 +1,9 @@
 #pragma once
-#include "game/System/Network.hh"
-#include "game/System/Time.hh"
 
 namespace game::sys {
+class Network;
+class Time;
+
 class Physics
 {
 private:
@@ -17,15 +18,19 @@ private:
     void OnPhysicsBodyDestroy(entt::registry&, entt::entity);
     void OnCollisionShapeConstruct(entt::registry&, entt::entity);
     void OnCollisionShapeDestroy(entt::registry&, entt::entity);
-    
+
     void Synchronize();
+
+public:
+    static constexpr cpCollisionType TARGET_SHAPE_TYPE = 1;
+    static constexpr cpCollisionType COLLISION_SHAPE_TYPE = 2;
 
 public:
     Physics(Time& time, entt::registry& registry, Network& network);
 
     ~Physics();
 
-    operator cpSpace*() { return m_space; }
+    operator cpSpace*() const noexcept { return m_space; }
 
     void Tick();
 };

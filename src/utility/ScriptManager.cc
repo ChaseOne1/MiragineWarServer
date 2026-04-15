@@ -2,6 +2,8 @@
 #include "game/Component/CollisionShape.hh"
 #include "game/Component/PhysicsBody.hh"
 #include "game/Component/SoldierAI.hh"
+#include "game/Component/SoldierStats.hh"
+#include "game/Component/TargetShape.hh"
 // ignore unused warning, this file including reflection infomation
 #include "ScriptTypes.hh"
 
@@ -104,6 +106,8 @@ void ScriptManager::RegisterComponents()
     RegisterComponent<PhysicsBody>(m_state);
     RegisterComponent<CollisionShape>(m_state);
     RegisterComponent<SoldierAI>(m_state);
+    RegisterComponent<SoldierStats>(m_state);
+    RegisterComponent<TargetShape>(m_state);
 }
 
 namespace utility::detail::type {
@@ -176,4 +180,5 @@ void ScriptManager::RegisterChipmunk()
     sol::table chipmunk = m_state.script(R"(return require("builtin.chipmunk"))");
 
     chipmunk["cpBoxShapeNew"] = &cpBoxShapeNew;
+    chipmunk["cpCircleShapeNew"] = &cpCircleShapeNew;
 }

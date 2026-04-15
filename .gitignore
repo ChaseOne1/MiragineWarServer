@@ -1,5 +1,6 @@
 .cache/
 build/
+docs/
 /bin/*
 !/bin/scripts/
 /bin/scripts/protocols/**

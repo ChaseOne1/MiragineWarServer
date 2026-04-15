@@ -1,11 +1,15 @@
 #include "Physics.hh"
+#include "game/System/Network.hh"
+#include "game/System/Time.hh"
 #include "game/Component/PhysicsBody.hh"
 #include "game/Component/CollisionShape.hh"
+#include "game/Component/TargetShape.hh"
 #include "game/Component/SoldierAI.hh"
+#include "game/System/SoldierAI.hh"
 #include "MWProtocol/PositionSyncPacket.hh"
 
 using namespace game::sys;
-using game::comp::PhysicsBody, game::comp::CollisionShape;
+using game::comp::PhysicsBody, game::comp::CollisionShape, game::comp::TargetShape;
 
 Physics::Physics(Time& time, entt::registry& registry, Network& network)
     : m_time(time)
@@ -35,6 +39,7 @@ void Physics::OnPhysicsBodyDestroy(entt::registry& registry, entt::entity entity
 {
     // remove all shape
     registry.remove<CollisionShape>(entity);
+    registry.remove<TargetShape>(entity);
 
     cpBody* body = registry.get<PhysicsBody>(entity).m_body;
     cpSpaceRemoveBody(m_space, body);
@@ -43,7 +48,18 @@ void Physics::OnPhysicsBodyDestroy(entt::registry& registry, entt::entity entity
 
 void Physics::OnCollisionShapeConstruct(entt::registry& registry, entt::entity entity)
 {
-    cpSpaceAddShape(m_space, registry.get<CollisionShape>(entity).m_shape);
+    auto& shape = registry.get<CollisionShape>(entity);
+
+    if (auto* ai = registry.try_get<comp::SoldierAI>(entity)) {
+        const cpShapeFilter filter = SoldierAI::GetFilterForCamp(ai->m_camp);
+        cpShapeSetFilter(shape, filter);
+        cpShapeSetCollisionType(shape, COLLISION_SHAPE_TYPE);
+        cpShapeSetUserData(shape, reinterpret_cast<cpDataPointer>(static_cast<uintptr_t>(entity)));
+    } else {
+        LOGE("failed to set filter for {} due to lack of SoldierAI", entt::to_integral(entity));
+    }
+
+    cpSpaceAddShape(m_space, shape);
 }
 
 void Physics::OnCollisionShapeDestroy(entt::registry& registry, entt::entity entity)
@@ -70,7 +86,7 @@ void Physics::Synchronize()
     auto view = m_registry.view<PhysicsBody, SoldierAI>();
     for (auto entity : view) {
         const SoldierAI& ai = view.get<SoldierAI>(entity);
-        if (!ai.m_states.run) continue;
+        if (!ai.m_states.chase) continue;
 
         PhysicsBody& body = view.get<PhysicsBody>(entity);
 

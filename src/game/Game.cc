@@ -9,6 +9,7 @@ Game::Game(RakNetGUID player1, RakNetGUID player2, utility::ScriptManager& scrip
     , m_timer(m_time, m_script_context.m_env)
     , m_network(player1, player2, m_script_context.m_env)
     , m_physics(m_time, m_registry, m_network)
+    , m_soldierai(m_registry, m_physics)
     , m_should_exit(!m_script_context.IsReady())
 {
     if (m_should_exit) return;
@@ -41,6 +42,7 @@ bool Game::Tick()
     while (m_time.FixedTick()) {
         m_network.Tick();
         m_physics.Tick();
+        m_soldierai.Tick();
     }
 
     return m_should_exit;

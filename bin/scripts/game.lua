@@ -8,6 +8,7 @@ local Soldier <const> = require("models.soldier")
 local cpVect <const> = require("builtin.types.cpVect")
 local gameconst <const> = require("constants.gameconst")
 local enumerations <const> = require("constants.enumerations")
+local Nexus <const> = require("models.nexus")
 
 ---@param camp Camp
 ---@param soldier_idx integer
@@ -17,8 +18,9 @@ local function spawn_soldier(camp, soldier_idx)
     local soldier = Soldier.new(soldier_idx, camp)
     if not soldier then return end
 
-    local floating <const> = { x = math.random(10), y = math.random(gameconst.world.region.h) }
-    local posn = cpVect.new(home_posn.x, floating.y)
+    local floating <const> = { x = math.random(32), y = math.random(-32, 32) }
+    --local floating <const> = { x = math.random(10), y = math.random(gameconst.world.region.h) }
+    local posn = cpVect.new(home_posn.x, home_posn.y + floating.y)
 
     if camp == enumerations.Camp.RED then
         posn.x = posn.x + floating.x
@@ -34,10 +36,6 @@ end
 local function InquireFormationRsp(formation_list)
     local data <const> = require("data.soldiers")
     local player = Match.get_player(CombatService.client.guid)
-
-    for _, idx in ipairs(formation_list) do
-        print(player.camp, idx)
-    end
 
     -- calculate resource
     player.coin = player.coin + player.income
@@ -61,10 +59,6 @@ local function InquireFormationRsp(formation_list)
             bought = true
             ::continue::
         end
-    end
-
-    for k, v in pairs(spawning_list) do
-        print(player.camp, k, v)
     end
 
     -- spawn soldiers
@@ -114,12 +108,29 @@ local function start_round()
     return true
 end
 
+local function create_nexus()
+    local soldiers <const> = require("protocols.soldiers")
+
+    local red = Nexus.new(enumerations.Camp.RED)
+    if not red then error("failed to create red nexus") end
+    red.body:set_position(cpVect.new(gameconst.world.red_home.x, gameconst.world.red_home.y))
+    local blue = Nexus.new(enumerations.Camp.BLUE)
+    if not blue then error("failed to create blue nexus") end
+    blue.body:set_position(cpVect.new(gameconst.world.blue_home.x, gameconst.world.blue_home.y))
+
+    table.insert(Game.nexus, red)
+    table.insert(Game.nexus, blue)
+
+end
+
 function M.init()
 
-    Game = { first_round_time_ms = 7000, round_time_ms = 32500, timer_sid = 0, soldiers = {} }
+    Game = { first_round_time_ms = 7000, round_time_ms = 32500, timer_sid = 0, nexus = {} }
 
     print(string.format("the game between %s and %s starting...",
         Match.player1.guid, Match.player2.guid))
+
+    create_nexus()
 
     Game.timer_sid = Timer.add_timer(Game.first_round_time_ms, function()
         start_round()
