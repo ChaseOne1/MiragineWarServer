@@ -4,3 +4,4 @@ docs/
 /bin/*
 !/bin/scripts/
 /bin/scripts/protocols/**
+!/bin/settings.toml
