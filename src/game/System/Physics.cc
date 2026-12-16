@@ -1,12 +1,13 @@
 #include "Physics.hh"
-#include "game/System/Network.hh"
-#include "game/System/Time.hh"
 #include "game/Component/PhysicsBody.hh"
 #include "game/Component/CollisionShape.hh"
 #include "game/Component/TargetShape.hh"
 #include "game/Component/SoldierAI.hh"
+#include "game/System/Network.hh"
 #include "game/System/SoldierAI.hh"
 #include "MWProtocol/PositionSyncPacket.hh"
+#include "MWProtocol/Constants.hh"
+#include "game/System/Time.hh"
 
 using namespace game::sys;
 using game::comp::PhysicsBody, game::comp::CollisionShape, game::comp::TargetShape;
@@ -73,15 +74,15 @@ void Physics::Synchronize()
 {
     SLNet::BitStream bitstream;
     using SLNet::MessageID;
+    using namespace proto;
 
     // write timestamp message id
     bitstream.Write(static_cast<MessageID>(ID_TIMESTAMP));
     // write timestamp
     bitstream.Write(SLNet::GetTime());
     // write actual position sync message id
-    bitstream.Write(static_cast<MessageID>(proto::MessageID::ID_POSITION_SYNC));
+    bitstream.Write(static_cast<MessageID>(ID_POSITION_SYNC));
 
-    using namespace proto;
     using game::comp::SoldierAI;
     auto view = m_registry.view<PhysicsBody, SoldierAI>();
     for (auto entity : view) {
@@ -94,26 +95,11 @@ void Physics::Synchronize()
         entt::id_type id = entt::to_integral(entity);
         bitstream.SerializeBitsFromIntegerRange(true, id, REMOTE_ID_MIN, REMOTE_ID_MAX);
 
-        // write flags
-        PositionSyncPacketFlags flags { 0 };
-        flags.velocity = body.m_flags.sync_velocity;
-        bitstream.Write(flags);
-
         // write position
         const cpVect position = body.position();
         float x = position.x, y = position.y;
         bitstream.SerializeFloat16(true, x, POSITION_X_MIN, POSITION_X_MAX);
         bitstream.SerializeFloat16(true, y, POSITION_Y_MIN, POSITION_Y_MAX);
-
-        if (!flags.velocity) continue;
-
-        // write velocity
-        const cpVect velocity = body.velocity();
-        x = velocity.x, y = velocity.y;
-        bitstream.SerializeFloat16(true, x, VELOCITY_X_MIN, VELOCITY_X_MAX);
-        bitstream.SerializeFloat16(true, y, VELOCITY_Y_MIN, VELOCITY_Y_MAX);
-
-        body.m_flags.sync_velocity = false;
     }
 
     m_network.Send(&bitstream,

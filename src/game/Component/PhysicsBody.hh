@@ -6,10 +6,7 @@ struct PhysicsBody
 public:
     cpBody* m_body;
 
-    struct
-    {
-        bool sync_velocity = false;
-    } m_flags;
+    bool m_sync_velocity = false;
 
 public:
     PhysicsBody(cpFloat mass)
@@ -38,7 +35,7 @@ public:
     void velocity(const cpVect& vel) noexcept
     {
         cpBodySetVelocity(m_body, vel);
-        m_flags.sync_velocity = true;
+        m_sync_velocity = true;
     }
 
     void set_type(cpBodyType type) { cpBodySetType(m_body, type); }

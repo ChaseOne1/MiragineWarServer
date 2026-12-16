@@ -1,5 +1,6 @@
 ---@class SoldierStats
 ---@field move_speed number
+---@field m_range cpVect
 local M = {}
 
 function M.new(entity)

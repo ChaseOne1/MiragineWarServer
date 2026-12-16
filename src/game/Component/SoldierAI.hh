@@ -1,19 +1,20 @@
 #pragma once
+#include "MWProtocol/StatusCtrlPacket.hh"
 
 namespace game::comp {
 struct SoldierAI
 {
 public:
-    enum class State : std::uint32_t
+    enum class State : std::uint8_t
     {
-        INVALID = 0,
-        RUN = 1 << 0,
+        DIRTY       = 1 << 0,
+        CHASE       = 1 << 1,
+        NEXUX       = 1 << 2,
+        ATTACK      = 1 << 3,
     };
 
-    struct SoldierStates
+    struct SoldierStates : proto::StatusCtrlPacketStates
     {
-        bool chase = false;
-        bool nexus = false;
     };
 
 public:
@@ -40,7 +41,8 @@ srefl_class(game::comp::SoldierAI::SoldierStates,
     )
 
     fields(
-        field(&game::comp::SoldierAI::SoldierStates::chase)
+        field(&game::comp::SoldierAI::SoldierStates::chase),
+        field(&game::comp::SoldierAI::SoldierStates::attack)
     )
 )
 

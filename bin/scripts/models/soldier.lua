@@ -28,9 +28,11 @@ function soldier.new(soldier_id, camp)
 
     self.stats = SoldierStats.new(self)
     self.stats.move_speed = data.move_speed
+    self.stats.m_range = cpVect.new(data.range[1], data.range[2])
 
-    self.ai = SoldierAI.new(self, camp, false)
-    self.ai.m_states.chase = true
+    local nexus_id <const> = require("protocols.soldiers").Nexus
+    self.ai = SoldierAI.new(self, camp, soldier_id == nexus_id)
+    self.ai.m_states.chase = soldier_id ~= nexus_id
 
     -- mass cannot be 0 to avoid NaN position caused by division by zero in velocity physics calculations
     self.body = PhysicsBody.new(self, 1.0)

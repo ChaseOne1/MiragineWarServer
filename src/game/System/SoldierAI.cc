@@ -1,9 +1,11 @@
 #include "SoldierAI.hh"
+#include "game/System/Network.hh"
 #include "game/System/Physics.hh"
 #include "game/Component/SoldierAI.hh"
 #include "game/Component/SoldierStats.hh"
 #include "game/Component/TargetShape.hh"
 #include "game/Component/PhysicsBody.hh"
+#include "MWProtocol/Constants.hh"
 
 using game::comp::SoldierStats;
 using game::comp::TargetShape, game::comp::PhysicsBody;
@@ -36,17 +38,16 @@ static cpBool CollisionBegin(cpArbiter* arb, cpSpace* space, void* data)
     }
 
     ai.m_target = target;
-    if(!ai.m_states.nexus) ai.m_states.chase = true;
+    if (!ai.m_states.nexus) ai.m_states.chase = ai.m_states.dirty = true;
     LOGT("entity {} target {}", entt::to_integral(me), entt::to_integral(target));
-
-    // the velocity will be set in Tick
 
     return cpTrue;
 }
 
-SoldierAI::SoldierAI(entt::registry& registry, Physics& physics)
+SoldierAI::SoldierAI(entt::registry& registry, Physics& physics, Network& network)
     : m_registry(registry)
     , m_physics(physics)
+    , m_network(network)
 {
     m_registry.on_construct<TargetShape>().connect<&SoldierAI::OnTargetShapeConstruct>(this);
     m_registry.on_construct<game::comp::SoldierAI>().connect<&SoldierAI::OnSoldierAIConstruct>(this);
@@ -88,7 +89,7 @@ void SoldierAI::OnSoldierAIConstruct(entt::registry& registry, entt::entity enti
 
 void SoldierAI::Tick()
 {
-    auto view = m_registry.view<game::comp::SoldierAI, game::comp::PhysicsBody>();
+    auto view = m_registry.view<game::comp::SoldierAI, game::comp::PhysicsBody, game::comp::SoldierStats>();
     for (auto entity : view) {
         // retarget
         game::comp::SoldierAI& ai = view.get<game::comp::SoldierAI>(entity);
@@ -103,15 +104,75 @@ void SoldierAI::Tick()
             LOGT("entity {} target nexus {}", entt::to_integral(entity), entt::to_integral(ai.m_target));
         }
 
-        if (!ai.m_states.chase) continue;
-
-        // TODO: check if the target has entered the attack range
-
-        // redirect
         PhysicsBody& body = view.get<PhysicsBody>(entity);
-        auto pn = m_registry.get<PhysicsBody>(ai.m_target).position();
-        const cpVect direction = cpvnormalize(cpvsub(
-            m_registry.get<PhysicsBody>(ai.m_target).position(), body.position()));
-        body.velocity(cpvmult(direction, m_registry.get<SoldierStats>(entity).move_speed));
+        const SoldierStats& stats = view.get<SoldierStats>(entity);
+        const cpVect target_posn = m_registry.get<PhysicsBody>(ai.m_target).position();
+        const cpVect dist = cpvsub(target_posn, body.position());
+        // 计算：在攻击范围内 / 超出攻击范围+阈值
+        const bool in_attack_range = (std::fabs(dist.x) <= stats.m_range.x && std::fabs(dist.y) <= stats.m_range.y);
+        const bool out_of_range_with_threshold = (std::fabs(dist.x) > stats.m_range.x + 0.9f || std::fabs(dist.y) > stats.m_range.y + 0.9f);
+        // attack or chase
+        if (in_attack_range) {
+            if (ai.m_states.attack) continue;
+            ai.m_states.attack = true; ai.m_states.chase = false; ai.m_states.dirty = true;
+            body.velocity(cpvzero);
+        } else if (!ai.m_states.nexus && out_of_range_with_threshold) {
+            if (ai.m_states.attack) {
+                ai.m_states.attack = false; ai.m_states.chase = true; ai.m_states.dirty = true;
+            }
+            // redirect
+            const cpVect direction = cpvnormalize(dist);
+            body.velocity(cpvmult(direction, stats.move_speed));
+        }
     }
+
+    Synchronize();
+}
+
+void SoldierAI::Synchronize()
+{
+    SLNet::BitStream bitstream;
+    using SLNet::MessageID;
+    using namespace proto;
+
+    // write status control message id
+    bitstream.Write(static_cast<MessageID>(ID_STATUS_CONTROL));
+
+    auto view = m_registry.view<game::comp::SoldierAI, PhysicsBody>();
+
+    for (auto entity : view) {
+        auto& ai = view.get<game::comp::SoldierAI>(entity);
+        auto& body = view.get<PhysicsBody>(entity);
+        if(!ai.m_states.dirty && !body.m_sync_velocity) continue;
+
+        // write id
+        entt::id_type id = entt::to_integral(entity);
+        bitstream.SerializeBitsFromIntegerRange(true, id, REMOTE_ID_MIN, REMOTE_ID_MAX);
+
+        // write flags
+        StatusCtrlPacketFlags flags { 0 };
+        flags.velocity = body.m_sync_velocity;
+        flags.states = ai.m_states.dirty;
+        bitstream.Write(flags);
+
+        // wtire velocity
+        if (body.m_sync_velocity) {
+            body.m_sync_velocity = false;
+            const cpVect velocity = body.velocity();
+            float x = velocity.x, y = velocity.y;
+            bitstream.SerializeFloat16(true, x, VELOCITY_X_MIN, VELOCITY_X_MAX);
+            bitstream.SerializeFloat16(true, y, VELOCITY_Y_MIN, VELOCITY_Y_MAX);
+        }
+
+        // write states
+        if (ai.m_states.dirty) {
+            ai.m_states.dirty = false;
+            bitstream.Write(ai.m_states);
+        }
+    }
+
+    if(bitstream.GetNumberOfBytesUsed() <= sizeof(MessageID)) return;
+    m_network.Send(&bitstream,
+        PacketPriority::IMMEDIATE_PRIORITY, PacketReliability::RELIABLE_ORDERED,
+        1, true); // same with RPC Channel
 }

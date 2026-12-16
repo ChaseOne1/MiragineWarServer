@@ -8,7 +8,6 @@ local Soldier <const> = require("models.soldier")
 local cpVect <const> = require("builtin.types.cpVect")
 local gameconst <const> = require("constants.gameconst")
 local enumerations <const> = require("constants.enumerations")
-local Nexus <const> = require("models.nexus")
 
 ---@param camp Camp
 ---@param soldier_idx integer
@@ -111,10 +110,10 @@ end
 local function create_nexus()
     local soldiers <const> = require("protocols.soldiers")
 
-    local red = Nexus.new(enumerations.Camp.RED)
+    local red = Soldier.new(soldiers.Nexus, enumerations.Camp.RED)
     if not red then error("failed to create red nexus") end
     red.body:set_position(cpVect.new(gameconst.world.red_home.x, gameconst.world.red_home.y))
-    local blue = Nexus.new(enumerations.Camp.BLUE)
+    local blue = Soldier.new(soldiers.Nexus, enumerations.Camp.BLUE)
     if not blue then error("failed to create blue nexus") end
     blue.body:set_position(cpVect.new(gameconst.world.blue_home.x, gameconst.world.blue_home.y))
 

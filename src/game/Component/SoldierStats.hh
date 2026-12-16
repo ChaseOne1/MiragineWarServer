@@ -4,6 +4,7 @@ namespace game::comp {
 struct SoldierStats
 {
     cpFloat move_speed = 0.f;
+    cpVect m_range = cpVect{0.f, 0.f};
 };
 }
 
@@ -14,7 +15,8 @@ srefl_class(game::comp::SoldierStats,
         ctor()
     )
     fields(
-        field(&game::comp::SoldierStats::move_speed)
+        field(&game::comp::SoldierStats::move_speed),
+        field(&game::comp::SoldierStats::m_range)
     )
 )
 // clang-format on

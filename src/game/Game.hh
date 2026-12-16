@@ -4,6 +4,7 @@
 #include "game/System/Network.hh"
 #include "game/System/SoldierAI.hh"
 #include "game/System/Timer.hh"
+#include "utility/ScriptContext.hh"
 
 namespace game {
 

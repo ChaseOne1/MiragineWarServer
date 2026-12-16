@@ -2,11 +2,13 @@
 
 namespace game::sys {
 class Physics;
+class Network;
 
 class SoldierAI
 {
     entt::registry& m_registry;
     Physics& m_physics;
+    Network& m_network;
 
     std::forward_list<entt::entity> m_nexus;
 
@@ -16,8 +18,10 @@ private:
     void OnSoldierAIConstruct(entt::registry&, entt::entity);
     void OnSoldierAIDestroy(entt::registry&, entt::entity);
 
+    void Synchronize();
+
 public:
-    SoldierAI(entt::registry& registry, Physics& physics);
+    SoldierAI(entt::registry& registry, Physics& physics, Network& network);
     ~SoldierAI() = default;
 
     static cpShapeFilter GetFilterForCamp(std::uint8_t camp);
